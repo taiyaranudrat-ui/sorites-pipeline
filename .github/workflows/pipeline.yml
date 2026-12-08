@@ -49,6 +49,10 @@ jobs:
         if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: python run_experiments.py
 
+      - name: Run A/B comparison
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
+        run: python run_ab.py
+
       - name: Render paper
         if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: |

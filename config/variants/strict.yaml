@@ -1,0 +1,32 @@
+# A "strict" variant of predicates.yaml for A/B comparisons:
+# same words and ranges, but every borderline zone is narrower.
+#
+#   python run_ab.py config/predicates.yaml config/variants/strict.yaml
+
+heap:
+  unit: grains
+  start: 10000
+  end: 0
+  step: 1
+  borderline: [20, 200]          # was [10, 500]
+
+tall:
+  unit: cm
+  start: 200
+  end: 140
+  step: 0.5
+  borderline: [175, 182]         # was [170, 185]
+
+poor:
+  unit: USD per day
+  start: 0.5
+  end: 50
+  step: 0.1
+  borderline: [3.0, 4.2]         # was [3.0, 8.3]: ends at the World Bank's lower-middle-income line ($4.20)
+
+bald:
+  unit: hairs
+  start: 0
+  end: 100000
+  step: 100
+  borderline: [10000, 30000]     # was [5000, 40000]

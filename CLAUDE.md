@@ -55,3 +55,7 @@ Extra deps in `paper/requirements.txt`. CI renders it and uploads html + docx.
 `python run_experiments.py` (config: `config/experiments.yaml`, code: `src/experiments.py`) writes to
 `results/experiments/`: borderline width, step size, extra words, borderline "poor" over time
 (needs `python -m src.fetch_worldbank years` → `data/world_poverty_by_year.csv`).
+
+## A/B comparison
+`python run_ab.py [A.yaml] [B.yaml]` (code: `src/ab.py`; defaults: predicates.yaml vs
+`config/variants/strict.yaml`) runs every theory on both configs and writes to `results/ab/`.

@@ -5,6 +5,7 @@ import matplotlib
 matplotlib.use("Agg")  # draw to files, no window needed (also works on CI servers)
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 # One fixed color per theory, so every chart in the project matches.
 # Classical is neutral gray: it is the baseline the others depart from.
@@ -276,5 +277,41 @@ def plot_poor_over_time(over_time, lo, hi, out_path):
     ax.set_xlim(years.min(), years.max())
     _style_axes(ax)
     fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_ab(comparison, label_a, label_b, out_path):
+    """Dumbbell chart: unsettled share under A (hollow) and B (filled), per theory."""
+    theories = list(comparison["theory"].unique())
+    words = list(comparison["predicate"].unique())
+    fig, axes = plt.subplots(1, len(theories), figsize=(3.2 * len(theories), 0.55 * len(words) + 1.6),
+                             sharey=True)
+    y = np.arange(len(words))[::-1]  # first word on top
+    for ax, theory in zip(axes, theories):
+        c = comparison[comparison["theory"] == theory].set_index("predicate").reindex(words)
+        color = theory_color(theory)
+        for yi, (_, row) in zip(y, c.iterrows()):
+            a, b = row["unsettled_share_A"], row["unsettled_share_B"]
+            if pd.notna(a) and pd.notna(b):
+                ax.plot([a, b], [yi, yi], color="#cccccc", lw=2, zorder=1)
+        # A = hollow ring, B = filled dot, so the two read apart without color alone.
+        ax.scatter(c["unsettled_share_A"], y, s=50, facecolors="white", edgecolors=color,
+                   linewidths=2, zorder=2)
+        ax.scatter(c["unsettled_share_B"], y, s=50, color=color, edgecolors="white",
+                   linewidths=1.5, zorder=3)
+        ax.set_xlim(-0.05, 1.05)
+        ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+        ax.set_title(theory, color=TEXT, fontsize=9, loc="left")
+        _style_axes(ax)
+        ax.grid(axis="x", color="#eeeeee", lw=0.8)
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(y, [f"\"{w}\"" for w in words], fontsize=9, color=TEXT)
+    handles = [plt.scatter([], [], s=50, facecolors="white", edgecolors=MUTED, linewidths=2),
+               plt.scatter([], [], s=50, color=MUTED)]
+    fig.legend(handles, [f"A: {label_a}", f"B: {label_b}"], ncol=2, frameon=False,
+               fontsize=8, loc="upper right")
+    fig.suptitle("Share of chain unsettled: A vs B", x=0.01, ha="left", color=TEXT, fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out_path, dpi=150)
     plt.close(fig)

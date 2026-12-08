@@ -1,0 +1,5 @@
+word,setting,A,B
+heap,borderline,"[10, 500]","[20, 200]"
+tall,borderline,"[170, 185]","[175, 182]"
+poor,borderline,"[3.0, 8.3]","[3.0, 4.2]"
+bald,borderline,"[5000, 40000]","[10000, 30000]"

@@ -75,6 +75,22 @@ Reruns the theories under other assumptions (set in `config/experiments.yaml`) a
 
 ![Borderline poor over time](results/experiments/poor_over_time.png)
 
+## A/B comparison
+
+Compare any two configs side by side:
+
+```bash
+python run_ab.py                                     # predicates.yaml vs config/variants/strict.yaml
+python run_ab.py config/predicates.yaml my_b.yaml    # any two configs
+```
+
+It lists what differs between the configs, then shows each theory's results under A and B
+(unsettled share, epistemicism's hidden cutoff, and World Bank people per zone for "poor").
+Output goes to `results/ab/`; the main results are untouched. The example B narrows every
+borderline zone, e.g. "poor" ends at the World Bank's $4.20 line instead of $8.30.
+
+![A vs B](results/ab/ab_unsettled.png)
+
 ## Paper
 
 The paper lives in `paper/`. `paper.qmd` is the text; `_results.qmd` holds every
