@@ -33,7 +33,7 @@ config → generate → evaluate → compare → visualize → report, run by `p
 4. Compare + visualize ✅
 5. Tests + GitHub Actions ✅
 6. World Bank data for "poor" ✅
-7. Quarto paper
+7. Quarto paper: tables/figures done ✅; the owner writes the prose (do not write paper text)
 
 ## Testing
 `python -m pytest` from the repo root. CI (`.github/workflows/pipeline.yml`) runs the tests and the
@@ -43,3 +43,8 @@ pipeline on every push and uploads `results/` as a download.
 `python -m src.fetch_worldbank` downloads World Bank PIP headcounts (world, 2024, 2021 PPP) to
 `data/world_poverty_2024.csv`. Run by hand only; the pipeline reads the saved file and stays offline
 (it skips the stage if the file is missing).
+
+## Paper
+`paper/paper.qmd` (owner's text) includes `_setup.qmd` (loads results/*.csv, defines inline numbers)
+and `_results.qmd` (all tables/figures with labels @tbl-… / @fig-…). Render: `cd paper && quarto render paper.qmd`.
+Extra deps in `paper/requirements.txt`. CI renders it and uploads html + docx.

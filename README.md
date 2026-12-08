@@ -39,13 +39,23 @@ config  →  generate  →  evaluate  →  compare  →  visualize  →  report
 | visualize | `src/visualize.py` → `results/*.png` | ✅ |
 | tests + CI | `tests/`, `.github/workflows/pipeline.yml` | ✅ |
 | World Bank data | `src/fetch_worldbank.py`, `src/realdata.py` | ✅ |
-| paper | `paper/` | planned |
+| paper | `paper/paper.qmd` (Quarto) | in progress |
 
 ## Results
 
 ![The Sorites chain under four theories](results/theories_side_by_side.png)
 
 ![Where the vagueness goes](results/unsettled_heatmap.png)
+
+## Paper
+
+The paper lives in `paper/`. `paper.qmd` is the text; `_results.qmd` holds every
+table and figure, built from `results/` at render time. To render it:
+
+```bash
+pip install -r paper/requirements.txt
+cd paper && quarto render paper.qmd
+```
 
 ### Real data: who is "poor"?
 

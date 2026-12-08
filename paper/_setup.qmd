@@ -1,0 +1,35 @@
+```{python}
+#| include: false
+# Loads every pipeline output once, so tables, figures and inline numbers
+# in the paper always match the latest `python run_pipeline.py`.
+# Paths are relative to paper/, where Quarto runs this code.
+import pandas as pd
+from IPython.display import Markdown
+
+R = "../results"
+summary = pd.read_csv(f"{R}/summary.csv")
+sv = pd.read_csv(f"{R}/supervaluation.csv")
+ep = pd.read_csv(f"{R}/epistemic.csv")
+fz = pd.read_csv(f"{R}/fuzzy.csv")
+zones = pd.read_csv(f"{R}/poor_zones.csv")
+people = pd.read_csv(f"{R}/poor_people_by_theory.csv").set_index("theory")
+
+WORDS = list(summary["predicate"].unique())
+THEORIES = list(summary["theory"].unique())
+
+
+def md(df):
+    """Render a DataFrame as a Markdown table (works in HTML and Word output)."""
+    return Markdown(df.to_markdown(index=False))
+
+
+# ---- Numbers for inline use in your prose, e.g.  `{python} n_borderline_bn`  ----
+world_pop = people.sum(axis=1).iloc[0]
+n_borderline_bn = f"{zones['people'].iloc[1] / 1e9:.1f}"          # e.g. "2.9"
+pct_borderline = f"{zones['share'].iloc[1]:.0%}"                   # e.g. "36%"
+pct_clearly_poor = f"{zones['share'].iloc[0]:.0%}"
+pct_classical_poor = f"{people.loc['classical', 'poor'] / world_pop:.0%}"
+pct_fuzzy_unsettled = f"{people.loc['fuzzy', 'unsettled_share']:.0%}"
+heap_steps = int(summary.loc[summary["predicate"] == "heap", "steps"].iloc[0])
+heap_tolerance_truth = f"{fz.loc[fz['predicate'] == 'heap', 'tolerance_truth'].iloc[0]:.4f}"
+```

@@ -1,0 +1,74 @@
+<!--
+  RESULTS BANK: every table and figure from the pipeline, ready to use.
+  Move each block to wherever it belongs in your text.
+  Cross-reference with its label, e.g. "see @tbl-theories" or "@fig-grid".
+
+  Tables:  @tbl-theories  @tbl-conclusion  @tbl-unsettled  @tbl-settledness
+           @tbl-poor-zones  @tbl-poor-theories
+  Figures: @fig-grid  @fig-heatmap  @fig-poor-dist  @fig-poor-verdicts
+-->
+
+```{python}
+#| label: tbl-theories
+#| tbl-cap: "How each theory blocks the Sorites, and what it gives up."
+t = summary.drop_duplicates("theory")[["theory", "escape", "gives_up"]]
+md(t.rename(columns={"escape": "how it blocks the paradox", "gives_up": "gives up"}))
+```
+
+```{python}
+#| label: tbl-conclusion
+#| tbl-cap: "Truth of the absurd conclusion (e.g. '0 grains is a heap'), by word and theory. Fuzzy values are guaranteed lower bounds."
+t = summary.pivot(index="predicate", columns="theory", values="conclusion_truth")
+md(t.loc[WORDS, THEORIES].reset_index().rename(columns={"predicate": "word"}))
+```
+
+```{python}
+#| label: tbl-unsettled
+#| tbl-cap: "Share of each Sorites chain with no plain, knowable verdict (a degree, a truth-value gap, or an unknown fact)."
+t = summary.pivot(index="predicate", columns="theory", values="unsettled_share")
+t = t.loc[WORDS, THEORIES].map(lambda v: f"{v:.2%}")
+md(t.reset_index().rename(columns={"predicate": "word"}))
+```
+
+```{python}
+#| label: tbl-settledness
+#| tbl-cap: "Supervaluation and epistemicism side by side: identical counts of settled sentences, different reasons."
+rows = []
+for w in WORDS:
+    s = sv[sv["predicate"] == w]["status"].value_counts()
+    e = ep[ep["predicate"] == w]
+    cut = e[e["is_hidden_cutoff"]].iloc[0]
+    rows.append({
+        "word": w,
+        "steps": len(e) - 1,
+        "supertrue = known true": s.get("supertrue", 0),
+        "neither = unknown": s.get("neither", 0),
+        "superfalse = known false": s.get("superfalse", 0),
+        "epistemic hidden cutoff": f"{cut['value']:g} {cut['unit']}",
+    })
+md(pd.DataFrame(rows))
+```
+
+![The Sorites chain under four theories of vagueness. Rows are words, columns are theories; the gray band is the borderline zone. Heap uses a log axis, so its straight fuzzy line appears curved.](../results/theories_side_by_side.png){#fig-grid .column-page}
+
+![Share of each chain with no plain, knowable verdict.](../results/unsettled_heatmap.png){#fig-heatmap}
+
+```{python}
+#| label: tbl-poor-zones
+#| tbl-cap: "World population by daily income relative to the borderline zone for 'poor' (World Bank PIP, 2024, 2021 PPP dollars)."
+t = zones.copy()
+t["share"] = t["share"].map(lambda v: f"{v:.1%}")
+t["people"] = t["people"].map(lambda v: f"{v / 1e9:.2f} bn")
+md(t)
+```
+
+```{python}
+#| label: tbl-poor-theories
+#| tbl-cap: "Each theory's verdict on 'x is poor' for the world population (billions). People above $50/day lie outside the chain and count as not poor."
+t = people[["poor", "unsettled", "not_poor"]].div(1e9).round(2).reset_index()
+md(t.rename(columns={"not_poor": "not poor"}))
+```
+
+![Share of the world living below each daily income, with the borderline zone for 'poor' shaded. Source: World Bank Poverty and Inequality Platform, 2024.](../results/poor_distribution.png){#fig-poor-dist}
+
+![Each theory's verdict on 'x is poor', in billions of people.](../results/poor_verdicts_by_theory.png){#fig-poor-verdicts}

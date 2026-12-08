@@ -1,0 +1,32 @@
+---
+title: "Title"
+author: ""
+date: today
+format:
+  html:
+    embed-resources: true   # one self-contained .html file, images included
+    toc: true
+  docx: default             # Word version too
+jupyter: python3
+execute:
+  echo: false               # show results, not code
+---
+
+{{< include _setup.qmd >}}
+
+<!--
+  Write the paper here.
+
+  Live numbers from the pipeline can go straight into sentences, e.g.
+    About `{python} n_borderline_bn` billion people (`{python} pct_borderline`)
+    fall in the borderline zone for "poor".
+  Available: n_borderline_bn, pct_borderline, pct_clearly_poor,
+  pct_classical_poor, pct_fuzzy_unsettled, heap_steps, heap_tolerance_truth.
+  Add more in _setup.qmd.
+
+  Render:  cd paper && quarto render paper.qmd
+-->
+
+# Results
+
+{{< include _results.qmd >}}

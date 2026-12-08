@@ -1,7 +1,8 @@
 # Runs on every push and pull request:
 #   1. run the tests
 #   2. rerun the whole pipeline from scratch
-#   3. upload the CSVs and charts so they can be downloaded from the run page
+#   3. render the paper from the fresh results
+#   4. upload the CSVs, charts and paper so they can be downloaded from the run page
 name: pipeline
 
 on:
@@ -28,8 +29,21 @@ jobs:
       - name: Run pipeline
         run: python run_pipeline.py
 
+      - name: Render paper
+        run: |
+          pip install -r paper/requirements.txt
+          cd paper && quarto render paper.qmd
+
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
           name: results
           path: results/
+
+      - name: Upload paper
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: |
+            paper/paper.html
+            paper/paper.docx
