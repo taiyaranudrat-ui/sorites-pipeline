@@ -31,29 +31,39 @@ jobs:
         run: python -m pytest -v -m property
 
       - name: Snapshot (regression) tests
+        id: snapshot
         run: python -m pytest -v -m snapshot
 
       - name: End-to-end tests
+        # Run even if the snapshot check failed: a changed result is often on
+        # purpose (e.g. a new word), and you still want the pipeline and paper.
+        # Skipped only if earlier tests failed or the run was cancelled.
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: python -m pytest -v -m e2e
 
       - name: Run pipeline
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: python run_pipeline.py
 
       - name: Run experiments
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: python run_experiments.py
 
       - name: Render paper
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         run: |
           pip install -r paper/requirements.txt
           cd paper && quarto render paper.qmd
 
       - name: Upload results
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
           name: results
           path: results/
 
       - name: Upload paper
+        if: ${{ !cancelled() && steps.snapshot.conclusion != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
           name: paper
