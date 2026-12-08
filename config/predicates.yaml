@@ -30,3 +30,10 @@ poor:
   end: 50           # clearly not
   step: 0.1
   borderline: [3.0, 8.3]   # World Bank poverty lines (2021 PPP): extreme $3.00 to upper-middle-income $8.30
+  
+bald:
+  unit: hairs
+  start: 0              # clearly bald
+  end: 100000           # clearly not
+  step: 100
+  borderline: [5000, 40000]
