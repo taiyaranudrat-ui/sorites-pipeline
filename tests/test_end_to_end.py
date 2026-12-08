@@ -1,0 +1,44 @@
+"""End-to-end tests: run the real pipeline, exactly as `python run_pipeline.py` does,
+but write its output into a temporary folder so results/ is untouched."""
+
+import pandas as pd
+import pytest
+
+import run_pipeline
+
+pytestmark = pytest.mark.e2e
+
+EXPECTED = [
+    "classical.csv", "fuzzy.csv", "supervaluation.csv", "epistemic.csv",
+    "summary.csv", "theories_side_by_side.png", "unsettled_heatmap.png",
+    "poor_zones.csv", "poor_people_by_theory.csv",
+    "poor_distribution.png", "poor_verdicts_by_theory.png",
+]
+
+
+def test_pipeline_writes_every_output(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_pipeline, "RESULTS_DIR", tmp_path)
+    run_pipeline.main()
+
+    for name in EXPECTED:
+        path = tmp_path / name
+        assert path.exists() and path.stat().st_size > 0, f"missing {name}"
+
+    # Every theory reports on every word.
+    summary = pd.read_csv(tmp_path / "summary.csv")
+    assert len(summary) == 3 * 4
+
+    out = capsys.readouterr().out
+    for logic in run_pipeline.LOGICS:
+        assert f"=== {logic.THEORY} ===" in out
+
+
+def test_pipeline_skips_real_data_when_missing(tmp_path, monkeypatch, capsys):
+    # Pretend the World Bank file was never downloaded.
+    monkeypatch.setattr(run_pipeline, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(run_pipeline, "load_distribution", lambda: None)
+    run_pipeline.main()
+
+    assert "Skipping" in capsys.readouterr().out
+    assert (tmp_path / "summary.csv").exists()
+    assert not (tmp_path / "poor_zones.csv").exists()

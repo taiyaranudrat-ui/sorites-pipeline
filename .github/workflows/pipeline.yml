@@ -1,5 +1,5 @@
 # Runs on every push and pull request:
-#   1. run the tests
+#   1. run the tests (unit, property-based, snapshot, end-to-end)
 #   2. rerun the whole pipeline from scratch
 #   3. render the paper from the fresh results
 #   4. upload the CSVs, charts and paper so they can be downloaded from the run page
@@ -23,8 +23,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run tests
-        run: python -m pytest -v
+      # One step per test type, so a red X shows which kind failed.
+      - name: Unit tests
+        run: python -m pytest -v -m "not property and not e2e and not snapshot"
+
+      - name: Property-based tests
+        run: python -m pytest -v -m property
+
+      - name: Snapshot (regression) tests
+        run: python -m pytest -v -m snapshot
+
+      - name: End-to-end tests
+        run: python -m pytest -v -m e2e
 
       - name: Run pipeline
         run: python run_pipeline.py

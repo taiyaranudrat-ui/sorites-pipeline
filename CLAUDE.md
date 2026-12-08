@@ -36,8 +36,10 @@ config → generate → evaluate → compare → visualize → report, run by `p
 7. Quarto paper: tables/figures done ✅; the owner writes the prose (do not write paper text)
 
 ## Testing
-`python -m pytest` from the repo root. CI (`.github/workflows/pipeline.yml`) runs the tests and the
-pipeline on every push and uploads `results/` as a download.
+`python -m pytest` from the repo root. Four types, selected with markers (see pytest.ini):
+unit (unmarked), `property` (Hypothesis), `snapshot` (tests/snapshots/; refresh with
+`UPDATE_SNAPSHOTS=1 python -m pytest -m snapshot` only after a deliberate change), `e2e`.
+CI (`.github/workflows/pipeline.yml`) runs each type as its own step, then the pipeline and the paper.
 
 ## Real data
 `python -m src.fetch_worldbank` downloads World Bank PIP headcounts (world, 2024, 2021 PPP) to

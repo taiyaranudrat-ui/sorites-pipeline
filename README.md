@@ -15,11 +15,20 @@ pip install -r requirements.txt
 python run_pipeline.py
 ```
 
-Results are written to `results/`. Run the tests with:
+Results are written to `results/`.
+
+## Tests
 
 ```bash
 python -m pytest
 ```
+
+| Type | Run only these | What they check |
+|---|---|---|
+| unit | `pytest -m "not property and not e2e and not snapshot"` | hand-picked examples for each module |
+| property-based | `pytest -m property` | Hypothesis generates hundreds of random chains; every theory's defining claim must hold on all of them |
+| snapshot | `pytest -m snapshot` | key results match `tests/snapshots/`; refresh after a deliberate change with `UPDATE_SNAPSHOTS=1 python -m pytest -m snapshot` |
+| end-to-end | `pytest -m e2e` | the whole pipeline runs and writes every output |
 
 ## Pipeline
 

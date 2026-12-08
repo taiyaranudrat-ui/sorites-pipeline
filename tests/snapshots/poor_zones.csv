@@ -1,0 +1,4 @@
+zone,share,people
+clearly poor (< $3.00),0.1012,823951065
+borderline ($3.00-$8.30),0.3604,2934307944
+clearly not poor (> $8.30),0.5384,4383549936
