@@ -1,0 +1,13 @@
+predicate,theory,steps,conclusion_truth,unsettled_share,escape,gives_up
+heap,classical,10000,1.0,0.0,it doesn't: every premise is true and the argument is valid,nothing (so it must accept the absurd conclusion)
+tall,classical,120,1.0,0.0,it doesn't: every premise is true and the argument is valid,nothing (so it must accept the absurd conclusion)
+poor,classical,495,1.0,0.0,it doesn't: every premise is true and the argument is valid,nothing (so it must accept the absurd conclusion)
+heap,fuzzy,10000,0.0,0.9998,"each tolerance step is only nearly true, so guaranteed truth leaks away",classical validity
+tall,fuzzy,120,0.0,0.9835,"each tolerance step is only nearly true, so guaranteed truth leaks away",classical validity
+poor,fuzzy,495,0.0,0.996,"each tolerance step is only nearly true, so guaranteed truth leaks away",classical validity
+heap,supervaluation,10000,0.0,0.049,the tolerance premise is superfalse (it fails on every sharpening),classical truth
+tall,supervaluation,120,0.0,0.2479,the tolerance premise is superfalse (it fails on every sharpening),classical truth
+poor,supervaluation,495,0.0,0.1069,the tolerance premise is superfalse (it fails on every sharpening),classical truth
+heap,epistemic,10000,0.0,0.049,"one tolerance instance is plainly false, but we cannot know which",knowledge
+tall,epistemic,120,0.0,0.2479,"one tolerance instance is plainly false, but we cannot know which",knowledge
+poor,epistemic,495,0.0,0.1069,"one tolerance instance is plainly false, but we cannot know which",knowledge

@@ -1,0 +1,45 @@
+# Sorites Pipeline: notes for Claude
+
+Formalizes the Sorites paradox and evaluates it under four theories of
+vagueness (classical, fuzzy/Łukasiewicz, supervaluation, epistemic).
+Portfolio project: philosophy + math + data science, plus a Quarto paper.
+
+## Working with the owner
+- Math degree, Python beginner: simple, readable code; comments explain *why*.
+- Build in small steps, each ending in a runnable, committable state.
+- After each step, explain what was written and how to run it.
+- Ask before big design changes.
+
+## Git
+- NO AI attribution in commits: no `Co-Authored-By: Claude` lines or similar.
+- Small, focused commits with clear messages (e.g. "Add classical logic evaluator").
+
+## Pipeline
+config → generate → evaluate → compare → visualize → report, run by `python run_pipeline.py`.
+
+## Conventions
+- In `config/predicates.yaml`, `start` is the clearly-true end and `end` the clearly-false end
+  (direction may go up or down).
+- A chain (`src/generate.py`) is a DataFrame: `predicate, unit, step, value, admissible_cutoff`; step 0 is the base premise.
+- `borderline: [lo, hi]` in the config marks where reasonable cutoffs lie (default: middle third).
+- Every logic module in `src/logics/` exposes `THEORY` and `evaluate(chain) -> DataFrame`,
+  plus `GIVES_UP`, `ESCAPE` and `summarize(results) -> str`, adding at least `truth` (0–1, NaN = truth-value gap),
+  `settled` (plain, knowable verdict?) and `theory` columns. Register new ones in `LOGICS` in `run_pipeline.py`.
+
+## Build order
+1. Skeleton + classical ✅
+2. Fuzzy + first chart ✅
+3. Supervaluation + epistemic ✅
+4. Compare + visualize ✅
+5. Tests + GitHub Actions ✅
+6. World Bank data for "poor" ✅
+7. Quarto paper
+
+## Testing
+`python -m pytest` from the repo root. CI (`.github/workflows/pipeline.yml`) runs the tests and the
+pipeline on every push and uploads `results/` as a download.
+
+## Real data
+`python -m src.fetch_worldbank` downloads World Bank PIP headcounts (world, 2024, 2021 PPP) to
+`data/world_poverty_2024.csv`. Run by hand only; the pipeline reads the saved file and stays offline
+(it skips the stage if the file is missing).

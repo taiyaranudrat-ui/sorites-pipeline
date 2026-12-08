@@ -1,0 +1,32 @@
+# Vague predicates to run through the Sorites pipeline.
+#
+# `start` is always the CLEARLY-TRUE end and `end` the CLEARLY-FALSE end.
+# The chain walks from start to end in increments of `step`, so the
+# direction can go either way (see "poor", which counts upward).
+#
+# `borderline` (optional) is the range where a reasonable person could put
+# the cutoff. Supervaluation treats every value in it as an admissible
+# sharpening; epistemicism hides its one true cutoff somewhere in it.
+# These ranges are judgment calls: change them and rerun to see the effect.
+# If left out, the middle third of the chain is used.
+
+heap:
+  unit: grains
+  start: 10000      # clearly a heap
+  end: 0            # clearly not
+  step: 1
+  borderline: [10, 500]
+
+tall:
+  unit: cm
+  start: 200        # clearly tall
+  end: 140          # clearly not
+  step: 0.5
+  borderline: [170, 185]
+
+poor:
+  unit: USD per day
+  start: 0.5        # clearly poor
+  end: 50           # clearly not
+  step: 0.1
+  borderline: [3.0, 8.3]   # World Bank poverty lines (2021 PPP): extreme $3.00 to upper-middle-income $8.30
