@@ -14,6 +14,19 @@ THEORY_COLORS = {
     "supervaluation": "#f47230",
     "epistemic": "#00b894",
 }
+# Colors handed out, in this fixed order, to theories not listed above,
+# so adding a new theory never crashes a chart.
+EXTRA_COLORS = ["#f2a600", "#ee7fac", "#6a4ce2", "#008a17", "#ec4647"]
+
+
+def theory_color(theory):
+    """The theory's color; a new theory gets the next free extra color."""
+    if theory not in THEORY_COLORS:
+        used = len(THEORY_COLORS) - 4  # extra colors handed out so far
+        THEORY_COLORS[theory] = EXTRA_COLORS[used % len(EXTRA_COLORS)]
+    return THEORY_COLORS[theory]
+
+
 TEXT = "#191919"
 MUTED = "#666666"
 ZONE = "#efefef"     # background shading for the borderline zone
@@ -58,7 +71,7 @@ def plot_side_by_side(all_results, logics, out_path):
             ax = axes[row, col]
             r = all_results[logic.THEORY]
             r = r[r["predicate"] == name]
-            x, color = r["value"], THEORY_COLORS[logic.THEORY]
+            x, color = r["value"], theory_color(logic.THEORY)
 
             # Borderline zone, shaded in every panel for reference.
             zone = r.loc[r["admissible_cutoff"], "value"]
@@ -211,7 +224,7 @@ def plot_borderline_width(width, out_path):
                               ("supervaluation", "supervaluation\n= epistemic"),
                               ("classical", "classical")]:
             t = w[w["theory"] == theory]
-            ax.plot(t["borderline_scale"], t["unsettled_share"], color=THEORY_COLORS[theory],
+            ax.plot(t["borderline_scale"], t["unsettled_share"], color=theory_color(theory),
                     lw=2, marker="o", ms=4)
             last = t.iloc[-1]
             ax.text(last["borderline_scale"] * 1.12, last["unsettled_share"], label,

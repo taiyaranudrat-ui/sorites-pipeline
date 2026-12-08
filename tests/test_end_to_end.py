@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 import run_pipeline
+from src.generate import load_config
 
 pytestmark = pytest.mark.e2e
 
@@ -24,9 +25,11 @@ def test_pipeline_writes_every_output(tmp_path, monkeypatch, capsys):
         path = tmp_path / name
         assert path.exists() and path.stat().st_size > 0, f"missing {name}"
 
-    # Every theory reports on every word.
+    # Every theory reports on every word (counted from the config, so adding
+    # a word or a theory doesn't break this test).
     summary = pd.read_csv(tmp_path / "summary.csv")
-    assert len(summary) == 3 * 4
+    n_words = len(load_config())
+    assert len(summary) == n_words * len(run_pipeline.LOGICS)
 
     out = capsys.readouterr().out
     for logic in run_pipeline.LOGICS:
