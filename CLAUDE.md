@@ -50,3 +50,8 @@ CI (`.github/workflows/pipeline.yml`) runs each type as its own step, then the p
 `paper/paper.qmd` (owner's text) includes `_setup.qmd` (loads results/*.csv, defines inline numbers)
 and `_results.qmd` (all tables/figures with labels @tbl-… / @fig-…). Render: `cd paper && quarto render paper.qmd`.
 Extra deps in `paper/requirements.txt`. CI renders it and uploads html + docx.
+
+## Experiments
+`python run_experiments.py` (config: `config/experiments.yaml`, code: `src/experiments.py`) writes to
+`results/experiments/`: borderline width, step size, extra words, borderline "poor" over time
+(needs `python -m src.fetch_worldbank years` → `data/world_poverty_by_year.csv`).

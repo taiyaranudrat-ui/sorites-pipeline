@@ -42,3 +42,17 @@ def test_pipeline_skips_real_data_when_missing(tmp_path, monkeypatch, capsys):
     assert "Skipping" in capsys.readouterr().out
     assert (tmp_path / "summary.csv").exists()
     assert not (tmp_path / "poor_zones.csv").exists()
+
+
+def test_experiments_write_every_output(tmp_path, monkeypatch):
+    import run_experiments
+
+    monkeypatch.setattr(run_experiments, "OUT_DIR", tmp_path)
+    run_experiments.main()
+    for name in ["borderline_width.csv", "borderline_width.png", "step_size.csv",
+                 "extra_words.csv", "extra_words_heatmap.png"]:
+        assert (tmp_path / name).exists(), f"missing {name}"
+
+    # A claim from the experiments: fuzzy's conclusion is 0 at EVERY step size.
+    steps = pd.read_csv(tmp_path / "step_size.csv")
+    assert (steps.loc[steps["theory"] == "fuzzy", "conclusion_truth"] == 0).all()

@@ -1,0 +1,35 @@
+# Experiments: rerun the theories under different assumptions.
+# Run with:  python run_experiments.py   (writes to results/experiments/)
+
+# 1. Borderline width: multiply each word's borderline zone by these factors,
+#    keeping its center fixed. 1 = the zone in predicates.yaml.
+borderline_scale: [0.25, 0.5, 1, 2, 4]
+
+# 2. Step size: how finely the chain is sliced. Each step must divide the
+#    word's range, and the borderline zone must contain at least one value.
+step_sizes:
+  heap: [1, 10, 50]          # grains
+  tall: [0.1, 0.5, 1, 5]     # cm
+  poor: [0.1, 0.5, 1.5]      # USD per day
+
+# 3. More vague words, to check nothing depends on heap/tall/poor.
+#    Borderline zones here are rough judgment calls; edit freely.
+extra_words:
+  bald:
+    unit: hairs
+    start: 0              # clearly bald
+    end: 100000           # clearly not
+    step: 100
+    borderline: [5000, 40000]
+  old:
+    unit: years
+    start: 95             # clearly old
+    end: 20               # clearly not
+    step: 1
+    borderline: [55, 75]
+  rich:
+    unit: USD per day
+    start: 2000           # clearly rich
+    end: 10               # clearly not
+    step: 10
+    borderline: [100, 500]

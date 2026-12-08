@@ -199,3 +199,69 @@ def plot_poor_verdicts(people, out_path):
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
+
+
+def plot_borderline_width(width, out_path):
+    """Unsettled share vs. borderline width, one panel per word."""
+    words = list(width["predicate"].unique())
+    fig, axes = plt.subplots(1, len(words), figsize=(3.6 * len(words), 3.2), sharey=True)
+    for ax, name in zip(axes, words):
+        w = width[width["predicate"] == name]
+        for theory, label in [("fuzzy", "fuzzy"),
+                              ("supervaluation", "supervaluation\n= epistemic"),
+                              ("classical", "classical")]:
+            t = w[w["theory"] == theory]
+            ax.plot(t["borderline_scale"], t["unsettled_share"], color=THEORY_COLORS[theory],
+                    lw=2, marker="o", ms=4)
+            last = t.iloc[-1]
+            ax.text(last["borderline_scale"] * 1.12, last["unsettled_share"], label,
+                    color=TEXT, fontsize=7, va="center")
+        ax.set_xscale("log", base=2)
+        scales = sorted(w["borderline_scale"].unique())
+        ax.set_xticks(scales, [f"×{s:g}" for s in scales])
+        ax.minorticks_off()
+        ax.set_xlim(scales[0] / 1.3, scales[-1] * 3.2)  # room for the line labels
+        ax.set_ylim(-0.03, 1.05)
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+        ax.set_title(f"\"{name}\"", color=TEXT, fontsize=10, loc="left")
+        ax.set_xlabel("borderline zone width (vs. config)", color=MUTED, fontsize=8)
+        _style_axes(ax)
+    axes[0].set_ylabel("share of chain unsettled", color=MUTED, fontsize=8)
+    fig.suptitle("Widening the borderline zone moves supervaluation and epistemicism, "
+                 "not fuzzy logic", x=0.01, ha="left", color=TEXT, fontsize=11)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_poor_over_time(over_time, lo, hi, out_path):
+    """World population by zone for 'poor', each year (stacked areas)."""
+    # "\$" because matplotlib treats a bare $...$ as math notation.
+    layers = [("clearly_poor", f"clearly poor (< \\${lo:g})", "#1f5fae"),
+              ("borderline", f"borderline (\\${lo:g}-\\${hi:g})", "#a8c8ef"),
+              ("not_poor", f"clearly not poor (> \\${hi:g})", "#e2e2e2")]
+    fig, ax = plt.subplots(figsize=(7.5, 4))
+    years = over_time["year"]
+    ax.stackplot(years, *[over_time[c] / 1e9 for c, _, _ in layers],
+                 colors=[c for _, _, c in layers], edgecolor="white", lw=1)
+
+    # Direct labels inside each band, at the last year.
+    last = over_time.iloc[-1]
+    bottom = 0
+    for col, label, _ in layers:
+        h = last[col] / 1e9
+        ax.text(years.iloc[-1] - 0.5, bottom + h / 2, f"{label}\n{h:.1f} bn",
+                ha="right", va="center", fontsize=8,
+                color="white" if col == "clearly_poor" else TEXT)
+        bottom += h
+
+    first = over_time.iloc[0]
+    ax.set_title(f"Borderline \"poor\": {first['borderline_share']:.0%} of the world in "
+                 f"{int(first['year'])}, {last['borderline_share']:.0%} in {int(last['year'])} "
+                 "(World Bank PIP)", color=TEXT, fontsize=10, loc="left")
+    ax.set_ylabel("billions of people", color=MUTED, fontsize=8)
+    ax.set_xlim(years.min(), years.max())
+    _style_axes(ax)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)

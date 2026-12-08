@@ -56,6 +56,25 @@ config  →  generate  →  evaluate  →  compare  →  visualize  →  report
 
 ![Where the vagueness goes](results/unsettled_heatmap.png)
 
+## Experiments
+
+```bash
+python run_experiments.py
+```
+
+Reruns the theories under other assumptions (set in `config/experiments.yaml`) and writes to
+`results/experiments/`:
+
+1. **Borderline width**: shrink or stretch each borderline zone (×0.25 to ×4).
+2. **Step size**: slice chains more or less finely. Fuzzy's tolerance premise gets "truer"
+   as steps shrink, yet its conclusion is 0 every time.
+3. **Extra words**: bald, old, rich.
+4. **Borderline "poor" over time**: World Bank, 1981–2024 (`python -m src.fetch_worldbank years`).
+
+![Borderline width](results/experiments/borderline_width.png)
+
+![Borderline poor over time](results/experiments/poor_over_time.png)
+
 ## Paper
 
 The paper lives in `paper/`. `paper.qmd` is the text; `_results.qmd` holds every

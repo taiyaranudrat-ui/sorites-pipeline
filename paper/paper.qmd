@@ -21,7 +21,8 @@ execute:
     About `{python} n_borderline_bn` billion people (`{python} pct_borderline`)
     fall in the borderline zone for "poor".
   Available: n_borderline_bn, pct_borderline, pct_clearly_poor,
-  pct_classical_poor, pct_fuzzy_unsettled, heap_steps, heap_tolerance_truth.
+  pct_classical_poor, pct_fuzzy_unsettled, heap_steps, heap_tolerance_truth,
+  first_year, last_year, pct_borderline_first_year.
   Add more in _setup.qmd.
 
   Render:  cd paper && quarto render paper.qmd

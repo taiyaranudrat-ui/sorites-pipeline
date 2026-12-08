@@ -6,6 +6,9 @@
   Tables:  @tbl-theories  @tbl-conclusion  @tbl-unsettled  @tbl-settledness
            @tbl-poor-zones  @tbl-poor-theories
   Figures: @fig-grid  @fig-heatmap  @fig-poor-dist  @fig-poor-verdicts
+
+  Experiments: @tbl-width  @tbl-steps  @tbl-extra-words
+               @fig-width  @fig-poor-time
 -->
 
 ```{python}
@@ -72,3 +75,34 @@ md(t.rename(columns={"not_poor": "not poor"}))
 ![Share of the world living below each daily income, with the borderline zone for 'poor' shaded. Source: World Bank Poverty and Inequality Platform, 2024.](../results/poor_distribution.png){#fig-poor-dist}
 
 ![Each theory's verdict on 'x is poor', in billions of people.](../results/poor_verdicts_by_theory.png){#fig-poor-verdicts}
+
+```{python}
+#| label: tbl-width
+#| tbl-cap: "Share of each chain unsettled under supervaluation (identical for epistemicism) as the borderline zone is scaled. Fuzzy stays near 100% throughout."
+t = width[width["theory"] == "supervaluation"].pivot(
+    index="borderline_scale", columns="predicate", values="unsettled_share")
+t = t[WORDS].map(lambda v: f"{v:.1%}").reset_index()
+md(t.rename(columns={"borderline_scale": "zone width (x config)"}))
+```
+
+![Widening the borderline zone changes supervaluation and epistemicism, not fuzzy logic.](../results/experiments/borderline_width.png){#fig-width .column-page}
+
+```{python}
+#| label: tbl-steps
+#| tbl-cap: "Fuzzy logic at different step sizes: each tolerance premise gets closer to fully true as steps shrink, but the guaranteed truth of the conclusion is 0 every time."
+t = steps[steps["theory"] == "fuzzy"][
+    ["predicate", "step_size", "steps", "tolerance_truth", "conclusion_truth"]]
+t = t.assign(tolerance_truth=t["tolerance_truth"].map(lambda v: f"{v:.6f}"))
+md(t.rename(columns={"predicate": "word", "step_size": "step", "tolerance_truth": "truth of each tolerance step",
+                     "conclusion_truth": "truth of conclusion"}))
+```
+
+```{python}
+#| label: tbl-extra-words
+#| tbl-cap: "Share of the chain unsettled for three further vague words."
+t = extra.pivot(index="predicate", columns="theory", values="unsettled_share")
+t = t[THEORIES].map(lambda v: f"{v:.1%}").reset_index()
+md(t.rename(columns={"predicate": "word"}))
+```
+
+![World population by zone for 'poor', 1981-2024 (World Bank PIP, actual estimates).](../results/experiments/poor_over_time.png){#fig-poor-time}

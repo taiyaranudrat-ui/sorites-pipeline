@@ -1,6 +1,7 @@
 """Download world poverty headcounts from the World Bank (run by hand, not by the pipeline).
 
-    python -m src.fetch_worldbank
+    python -m src.fetch_worldbank          # 2024 distribution, $0.50-$50 (~3 minutes)
+    python -m src.fetch_worldbank years    # borderline edges for every year (seconds)
 
 Source: the World Bank's Poverty and Inequality Platform (PIP) API.
 For a given poverty line in USD per person per day (2021 PPP dollars), the
@@ -22,6 +23,7 @@ YEAR = 2024          # latest year with "actual" (not nowcast) estimates as of D
 PPP_VERSION = 2021   # prices in 2021 purchasing-power-parity dollars
 API = "https://api.worldbank.org/pip/v1/pip-grp"
 OUT_PATH = Path("data") / f"world_poverty_{YEAR}.csv"
+YEARS_PATH = Path("data") / "world_poverty_by_year.csv"
 
 
 def poverty_lines():
@@ -66,5 +68,30 @@ def main():
     print(f"\nsaved {OUT_PATH} ({len(data)} poverty lines)")
 
 
+def main_by_year():
+    """Headcounts at the two borderline edges for every year the API has.
+
+    One request per line covers all years (year=all), so this is quick.
+    """
+    with open("config/predicates.yaml") as f:
+        lo, hi = sorted(yaml.safe_load(f)["poor"]["borderline"])
+    frames = []
+    for line in (lo, hi):
+        url = (f"{API}?country=WLD&year=all&povline={line}"
+               f"&group_by=wb&ppp_version={PPP_VERSION}")
+        frames.append(pd.read_json(url)[
+            ["reporting_year", "poverty_line", "headcount", "reporting_pop", "estimate_type"]])
+    data = pd.concat(frames).rename(columns={
+        "reporting_year": "year", "headcount": "share_below", "reporting_pop": "population"})
+    data.sort_values(["year", "poverty_line"]).to_csv(YEARS_PATH, index=False)
+    print(f"saved {YEARS_PATH} ({data['year'].nunique()} years)")
+
+
 if __name__ == "__main__":
-    main()
+    # sys.argv holds the command-line words: ["...fetch_worldbank.py", "years"]
+    import sys
+
+    if sys.argv[1:] == ["years"]:
+        main_by_year()
+    else:
+        main()

@@ -14,6 +14,12 @@ fz = pd.read_csv(f"{R}/fuzzy.csv")
 zones = pd.read_csv(f"{R}/poor_zones.csv")
 people = pd.read_csv(f"{R}/poor_people_by_theory.csv").set_index("theory")
 
+E = f"{R}/experiments"
+width = pd.read_csv(f"{E}/borderline_width.csv")
+steps = pd.read_csv(f"{E}/step_size.csv")
+extra = pd.read_csv(f"{E}/extra_words.csv")
+over_time = pd.read_csv(f"{E}/poor_over_time.csv")
+
 WORDS = list(summary["predicate"].unique())
 THEORIES = list(summary["theory"].unique())
 
@@ -31,5 +37,7 @@ pct_clearly_poor = f"{zones['share'].iloc[0]:.0%}"
 pct_classical_poor = f"{people.loc['classical', 'poor'] / world_pop:.0%}"
 pct_fuzzy_unsettled = f"{people.loc['fuzzy', 'unsettled_share']:.0%}"
 heap_steps = int(summary.loc[summary["predicate"] == "heap", "steps"].iloc[0])
+first_year, last_year = int(over_time["year"].iloc[0]), int(over_time["year"].iloc[-1])
+pct_borderline_first_year = f"{over_time['borderline_share'].iloc[0]:.0%}"
 heap_tolerance_truth = f"{fz.loc[fz['predicate'] == 'heap', 'tolerance_truth'].iloc[0]:.4f}"
 ```

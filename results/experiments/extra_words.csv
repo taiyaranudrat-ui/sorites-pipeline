@@ -1,0 +1,13 @@
+predicate,theory,steps,conclusion_truth,unsettled_share
+bald,classical,1000,1.0,0.0
+old,classical,75,1.0,0.0
+rich,classical,199,1.0,0.0
+bald,fuzzy,1000,0.0,0.998
+old,fuzzy,75,0.0,0.9737
+rich,fuzzy,199,0.0,0.99
+bald,supervaluation,1000,0.0,0.3497
+old,supervaluation,75,0.0,0.2632
+rich,supervaluation,199,0.0,0.2
+bald,epistemic,1000,0.0,0.3497
+old,epistemic,75,0.0,0.2632
+rich,epistemic,199,0.0,0.2

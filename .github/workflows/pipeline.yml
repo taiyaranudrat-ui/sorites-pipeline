@@ -39,6 +39,9 @@ jobs:
       - name: Run pipeline
         run: python run_pipeline.py
 
+      - name: Run experiments
+        run: python run_experiments.py
+
       - name: Render paper
         run: |
           pip install -r paper/requirements.txt
